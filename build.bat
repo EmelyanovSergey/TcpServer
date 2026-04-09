@@ -1,0 +1,1 @@
+cd One && mkdir build && cd build && cmake .. && cmake --build

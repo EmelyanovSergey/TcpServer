@@ -1,0 +1,41 @@
+using System;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading.Tasks;
+
+class TcpServer
+{
+    const int Port = 9876;
+
+    static async Task Main()
+    {
+        var listener = new TcpListener(IPAddress.Any, Port);
+        listener.Start();
+        Console.WriteLine($"Сервер запущен, прослушивает порт {Port}.");
+
+        while (true)
+        {
+            TcpClient client = await listener.AcceptTcpClientAsync();
+            _ = Task.Run(() => HandleClientAsync(client));
+        }
+    }
+
+    static async Task HandleClientAsync(TcpClient client)
+    {
+        using (client)
+        using (NetworkStream stream = client.GetStream())
+        {
+            var buffer = new byte[4096];
+            int bytesRead;
+
+            while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            {
+                string received = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                Console.WriteLine($"Получено от {client.Client.RemoteEndPoint}: {received}");
+            }
+        }
+
+        Console.WriteLine($"Клиент {client.Client.RemoteEndPoint} отключён.");
+    }
+}
